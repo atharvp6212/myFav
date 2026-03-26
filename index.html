@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You ✨</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --gold: #f5c842;
+  --soft: rgba(200,185,255,0.9);
+  --warm: rgba(255,185,130,0.92);
+}
+
+html, body {
+  width: 100%; height: 100%;
+  background: #07070f;
+  font-family: Georgia, 'Times New Roman', serif;
+  overflow-x: hidden;
+  color: white;
+  -webkit-font-smoothing: antialiased;
+}
+
+canvas#bg {
+  position: fixed;
+  inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* tap ripple */
+.ripple {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999;
+  border: 1px solid rgba(245,200,66,0.45);
+  transform: scale(0);
+  animation: rippleOut 0.75s ease-out forwards;
+}
+@keyframes rippleOut { to { transform: scale(6); opacity: 0; } }
+
+/* ── SCREEN 1 INTRO ── */
+#screen-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeUp 1.8s ease both;
+}
+
+.moon-wrap {
+  position: relative;
+  width: 110px; height: 110px;
+  margin-bottom: 38px;
+}
+
+.moon {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fffbe8, #f5c842 38%, #d4830a 75%, #7a3e00);
+  box-shadow: 0 0 50px 16px rgba(245,200,66,0.22), 0 0 110px 40px rgba(245,200,66,0.07);
+  animation: moonBreathe 5s ease-in-out infinite;
+  position: relative; z-index: 2;
+}
+
+.moon::before {
+  content: '';
+  position: absolute;
+  top: 28%; left: 55%;
+  width: 14px; height: 14px;
+  background: rgba(0,0,0,0.12);
+  border-radius: 50%;
+  box-shadow: -18px 14px 0 rgba(0,0,0,0.08), 8px 30px 0 8px rgba(0,0,0,0.06);
+}
+
+@keyframes moonBreathe {
+  0%,100% { box-shadow: 0 0 50px 16px rgba(245,200,66,0.22), 0 0 110px 40px rgba(245,200,66,0.07); transform: scale(1); }
+  50%      { box-shadow: 0 0 70px 24px rgba(245,200,66,0.32), 0 0 150px 60px rgba(245,200,66,0.11); transform: scale(1.04); }
+}
+
+.orbit {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  animation: orbit 8s linear infinite;
+}
+.orbit::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 0;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #f5c842;
+  box-shadow: 0 0 8px 3px rgba(245,200,66,0.6);
+  transform: translateY(-50%);
+}
+@keyframes orbit { to { transform: rotate(360deg); } }
+
+.intro-eyebrow {
+  font-size: clamp(10px, 3vw, 13px);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: rgba(245,200,66,0.55);
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 300;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.intro-title {
+  font-size: clamp(32px, 9vw, 54px);
+  font-style: italic;
+  color: #fff;
+  text-align: center;
+  line-height: 1.25;
+  text-shadow: 0 0 60px rgba(245,200,66,0.25);
+  margin-bottom: 10px;
+}
+
+.intro-sub {
+  font-size: clamp(11px, 3vw, 14px);
+  color: rgba(255,255,255,0.36);
+  font-family: 'Segoe UI', sans-serif;
+  letter-spacing: 2px;
+  text-align: center;
+  margin-bottom: 50px;
+  animation: pulse 3s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:0.36} 50%{opacity:0.72} }
+
+.open-btn {
+  position: relative;
+  background: transparent;
+  border: 1px solid rgba(245,200,66,0.35);
+  color: rgba(245,200,66,0.9);
+  padding: 16px 48px;
+  font-size: clamp(12px, 3.5vw, 15px);
+  font-family: 'Segoe UI', sans-serif;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 50px;
+  transition: all 0.35s;
+  min-width: 200px;
+  touch-action: manipulation;
+}
+.open-btn:hover, .open-btn:active {
+  border-color: rgba(245,200,66,0.8);
+  color: #fff;
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(245,200,66,0.15);
+}
+
+/* ── SCREEN 2 LETTER ── */
+#screen-letter {
+  display: none;
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  padding: clamp(16px, 4vw, 40px);
+  padding-bottom: 70px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.top-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, transparent, rgba(245,200,66,0.4));
+  margin-bottom: 20px;
+  animation: lineGrow 1s ease both;
+}
+@keyframes lineGrow { from{height:0;opacity:0} to{height:60px;opacity:1} }
+
+.letter-wrap {
+  width: 100%;
+  max-width: 640px;
+  animation: riseIn 1s cubic-bezier(.15,.85,.3,1) both;
+}
+@keyframes riseIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+.progress-track {
+  width: 100%; height: 1px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 1px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, rgba(245,200,66,0.3), #f5c842);
+  border-radius: 1px;
+  transition: width 0.4s ease;
+}
+
+.paper {
+  background: rgba(255,255,255,0.025);
+  border: 0.5px solid rgba(245,200,66,0.13);
+  border-radius: clamp(14px, 3vw, 22px);
+  padding: clamp(22px, 6vw, 52px);
+  position: relative;
+  overflow: hidden;
+}
+
+.paper::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(245,200,66,0.05) 0%, transparent 65%);
+  pointer-events: none;
+}
+.paper::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -60px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(130,100,255,0.05) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.big-quote {
+  position: absolute;
+  top: 8px; left: 20px;
+  font-size: 110px;
+  line-height: 1;
+  color: rgba(245,200,66,0.04);
+  font-family: Georgia, serif;
+  pointer-events: none;
+  user-select: none;
+}
+
+.paper-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 30px;
+  padding-bottom: 18px;
+  border-bottom: 0.5px solid rgba(245,200,66,0.1);
+}
+
+.envelope-icon { width: 38px; height: 38px; flex-shrink: 0; }
+
+.hdr-eyebrow {
+  font-size: clamp(9px, 2.5vw, 11px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(245,200,66,0.5);
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 300;
+}
+
+.hdr-title {
+  font-size: clamp(18px, 5vw, 24px);
+  font-style: italic;
+  color: rgba(255,255,255,0.9);
+  margin-top: 3px;
+  line-height: 1.2;
+}
+
+.text-body {
+  font-size: clamp(15px, 4vw, 17.5px);
+  line-height: 2;
+  color: rgba(255,255,255,0.8);
+  white-space: pre-wrap;
+  min-height: 120px;
+  word-break: break-word;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px; height: 1.05em;
+  background: rgba(245,200,66,0.85);
+  vertical-align: text-bottom;
+  margin-left: 1px;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.hl-gold { color: #f5c842; font-style: italic; }
+.hl-soft { color: rgba(200,185,255,0.92); font-style: italic; }
+.hl-warm { color: rgba(255,185,130,0.92); font-style: italic; }
+
+.mid-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.mid-divider.show { opacity: 1; }
+.mid-divider span {
+  flex: 1; height: 0.5px;
+  background: linear-gradient(90deg, transparent, rgba(245,200,66,0.18), transparent);
+}
+.mid-divider i {
+  font-style: normal;
+  font-size: 13px;
+  color: rgba(245,200,66,0.28);
+  letter-spacing: 4px;
+}
+
+.paper-footer {
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 0.5px solid rgba(245,200,66,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+.paper-footer.show { opacity: 1; }
+
+.signature {
+  font-size: clamp(18px, 5vw, 24px);
+  font-style: italic;
+  color: rgba(245,200,66,0.65);
+}
+.date-stamp {
+  font-size: clamp(9px, 2.5vw, 11px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.2);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* hearts */
+.heart-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999;
+  animation: heartFly linear forwards;
+}
+@keyframes heartFly {
+  0%   { transform: translate(0,0) scale(0.5); opacity: 1; }
+  100% { transform: var(--tx) var(--ty) scale(1.1) rotate(var(--rot)); opacity: 0; }
+}
+
+/* floating orbs */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  animation: orbFloat linear infinite;
+}
+@keyframes orbFloat {
+  0%   { transform: translateY(105vh); opacity: 0; }
+  8%   { opacity: 0.35; }
+  92%  { opacity: 0.15; }
+  100% { transform: translateY(-8vh); opacity: 0; }
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  #screen-letter { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- SCREEN 1 -->
+<div id="screen-intro">
+  <div class="moon-wrap">
+    <div class="moon"></div>
+    <div class="orbit"></div>
+  </div>
+  <div class="intro-eyebrow">something just for you</div>
+  <div class="intro-title">a letter<br>from the heart</div>
+  <div class="intro-sub">written in starlight &nbsp;&middot;&nbsp; read in silence</div>
+  <button class="open-btn" onclick="openLetter()">Open the letter</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div id="screen-letter">
+  <div class="top-line"></div>
+  <div class="letter-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+    <div class="paper">
+      <div class="big-quote">"</div>
+      <div class="paper-header">
+        <svg class="envelope-icon" viewBox="0 0 38 38" fill="none">
+          <circle cx="19" cy="19" r="18" stroke="rgba(245,200,66,0.25)" stroke-width="0.5"/>
+          <rect x="9" y="13" width="20" height="14" rx="2.5" stroke="rgba(245,200,66,0.45)" stroke-width="0.8" fill="rgba(245,200,66,0.04)"/>
+          <path d="M9 15 L19 22 L29 15" stroke="rgba(245,200,66,0.7)" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 27 L15 21" stroke="rgba(245,200,66,0.25)" stroke-width="0.6" stroke-linecap="round"/>
+          <path d="M29 27 L23 21" stroke="rgba(245,200,66,0.25)" stroke-width="0.6" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="hdr-eyebrow">from someone who sees you clearly</div>
+          <div class="hdr-title">To you, on a quiet night</div>
+        </div>
+      </div>
+
+      <div class="text-body" id="letter-text"><span class="cursor"></span></div>
+
+      <div class="mid-divider" id="divider">
+        <span></span><i>&middot; &middot; &middot;</i><span></span>
+      </div>
+
+      <div class="paper-footer" id="footer">
+        <div class="signature">With all of it &mdash; always.</div>
+        <div class="date-stamp">tonight &amp; every night after</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══ STARFIELD ══ */
+const cv = document.getElementById('bg');
+const cx = cv.getContext('2d');
+let W, H;
+
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+const STARS = Array.from({length: 320}, () => ({
+  x: Math.random(), y: Math.random(),
+  r: Math.random() * 1.5 + 0.15,
+  a: Math.random() * 0.55 + 0.15,
+  sp: Math.random() * 0.008 + 0.003,
+  ph: Math.random() * Math.PI * 2,
+  twinkle: Math.random() > 0.65
+}));
+
+const NEBULAS = [
+  { x:0.15, y:0.2,  r:0.28, c:'rgba(80,40,160,0.04)' },
+  { x:0.75, y:0.6,  r:0.22, c:'rgba(40,80,180,0.04)' },
+  { x:0.5,  y:0.85, r:0.2,  c:'rgba(160,60,100,0.03)' },
+];
+
+let shoot = null, shootT = 0, animFrame = 0;
+
+function drawFrame() {
+  cx.clearRect(0, 0, W, H);
+  const bg = cx.createRadialGradient(W*.5, H*.35, 0, W*.5, H*.35, W*.85);
+  bg.addColorStop(0, 'rgba(22,10,48,0.6)');
+  bg.addColorStop(1, 'rgba(4,4,12,0)');
+  cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+
+  NEBULAS.forEach(n => {
+    const g = cx.createRadialGradient(n.x*W, n.y*H, 0, n.x*W, n.y*H, n.r*Math.min(W,H));
+    g.addColorStop(0, n.c); g.addColorStop(1, 'transparent');
+    cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  });
+
+  STARS.forEach(s => {
+    let a = s.a;
+    if (s.twinkle) a *= 0.55 + 0.45 * Math.sin(animFrame * s.sp * 3 + s.ph);
+    cx.beginPath();
+    cx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2);
+    cx.fillStyle = `rgba(255,252,230,${a})`;
+    cx.fill();
+  });
+
+  shootT++;
+  if (shootT > 180 && !shoot) {
+    shootT = 0;
+    shoot = {
+      x: Math.random()*W*0.55 + W*0.05,
+      y: Math.random()*H*0.28 + 10,
+      len: 0, maxLen: 120 + Math.random()*110,
+      spd: 7 + Math.random()*5,
+      a: 1, angle: Math.PI * 0.18
+    };
+  }
+  if (shoot) {
+    shoot.len += shoot.spd;
+    if (shoot.len > shoot.maxLen) shoot.a -= 0.055;
+    const ex = shoot.x + Math.cos(shoot.angle)*shoot.len;
+    const ey = shoot.y + Math.sin(shoot.angle)*shoot.len;
+    const g = cx.createLinearGradient(shoot.x, shoot.y, ex, ey);
+    g.addColorStop(0, `rgba(255,255,210,${shoot.a})`);
+    g.addColorStop(0.4, `rgba(255,220,120,${shoot.a*0.4})`);
+    g.addColorStop(1, 'rgba(255,255,200,0)');
+    cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(ex, ey);
+    cx.strokeStyle = g; cx.lineWidth = 1.8; cx.stroke();
+    cx.beginPath(); cx.arc(shoot.x, shoot.y, 2, 0, Math.PI*2);
+    cx.fillStyle = `rgba(255,255,200,${shoot.a})`; cx.fill();
+    if (shoot.a <= 0) shoot = null;
+  }
+
+  animFrame++;
+  requestAnimationFrame(drawFrame);
+}
+drawFrame();
+
+/* ══ TAP RIPPLE ══ */
+document.addEventListener('click', e => {
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  const sz = 40;
+  Object.assign(r.style, {
+    left: (e.clientX - sz/2)+'px', top: (e.clientY - sz/2)+'px',
+    width: sz+'px', height: sz+'px'
+  });
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 900);
+});
+
+/* ══ FLOATING ORBS ══ */
+function spawnOrbs() {
+  const palettes = [
+    'rgba(245,200,66,0.28)', 'rgba(200,180,255,0.22)',
+    'rgba(255,180,140,0.18)', 'rgba(140,200,255,0.16)', 'rgba(255,255,255,0.12)'
+  ];
+  for (let i = 0; i < 18; i++) {
+    const o = document.createElement('div');
+    o.className = 'orb';
+    const sz = 3 + Math.random()*9;
+    o.style.cssText = `
+      left:${Math.random()*100}vw;
+      width:${sz}px; height:${sz}px;
+      background:${palettes[Math.floor(Math.random()*palettes.length)]};
+      filter:blur(${sz*1.5}px);
+      animation-duration:${16+Math.random()*22}s;
+      animation-delay:${Math.random()*14}s;
+    `;
+    document.body.appendChild(o);
+  }
+}
+
+/* ══ HEART BURST ══ */
+function burstHearts() {
+  const emojis = ['\u2728','\uD83D\uDC9B','\uD83C\uDF1F','\u2734','\u2665','\u00B7'];
+  const bx = window.innerWidth / 2;
+  const by = window.innerHeight * 0.6;
+  for (let i = 0; i < 22; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-particle';
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random()*160;
+    const dur = 900 + Math.random()*700;
+    const delay = Math.random()*400;
+    Object.assign(h.style, {
+      left: bx+'px', top: by+'px',
+      '--tx': `translateX(${Math.cos(angle)*dist}px)`,
+      '--ty': `translateY(${Math.sin(angle)*dist - 60}px)`,
+      '--rot': `${-30+Math.random()*60}deg`,
+      animationDuration: dur+'ms',
+      animationDelay: delay+'ms',
+      fontSize: (10+Math.random()*10)+'px'
+    });
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), dur+delay+100);
+  }
+}
+
+/* ══ LETTER SEGMENTS ══ */
+const SEG = [
+  { t: "I know right now your heart is sitting somewhere\nbetween doubt and a door you haven't let yourself open yet.\n\n", c: '' },
+  { t: "But I need you to stop for a second.\n", c: '' },
+  { t: "And look at yourself the way I do.\n\n", c: 'hl-soft' },
+
+  { t: "This past year —\n", c: '' },
+  { t: "you didn't just get through it.\nYou built something inside yourself.\n", c: 'hl-gold' },
+  { t: "Quietly. Without making a fuss about it.\nThe way only strong people do.\n\n", c: '' },
+
+  { t: "Your speed. Your instincts.\nThe calm you carry when things get hard.\n", c: '' },
+  { t: "The trust your seniors have placed in you —\nthat isn't given to just anyone.\n", c: 'hl-warm' },
+  { t: "That's you.\nThat's the person you've become.\n\n", c: '' },
+
+  { t: "So when you whisper to yourself,\n", c: '' },
+  { t: "\u201cI don\u2019t know if I can do this\u201d \u2014\n", c: 'hl-gold' },
+  { t: "I hear it. I really do.\n", c: '' },
+  { t: "And I still disagree completely.\n\n", c: 'hl-soft' },
+
+  { t: "Because you\u2019ve been answering that question\n", c: '' },
+  { t: "every single day,\nwithout even realising it.\n\n", c: 'hl-gold' },
+
+  { t: "Germany isn\u2019t something far away.\nIt isn\u2019t something meant for other people.\n", c: '' },
+  { t: "It\u2019s just the next room\nin a house you were always walking toward.\n\n", c: 'hl-gold' },
+
+  { t: "And me going ahead without you?\n", c: '' },
+  { t: "That was never a real plan.\n", c: 'hl-soft' },
+  { t: "I meant it when I said I want us to do this together.\n", c: '' },
+  { t: "Not because I have to wait.\nBut because it would just be ", c: '' },
+  { t: "better.\nWarmer. Fuller. More us.\n\n", c: 'hl-gold' },
+
+  { t: "Who else would I get hopelessly lost with\nand absolutely refuse to admit it?\n", c: '' },
+  { t: "Who else would make even the boring parts\nfeel like something worth remembering?\n\n", c: 'hl-soft' },
+
+  { t: "(And yes \u2014 someone still has to wash the utensils.\nI\u2019ve already decided it\u2019s you.)\n\n", c: 'hl-warm' },
+
+  { t: "You don\u2019t need to be fearless.\n", c: '' },
+  { t: "You don\u2019t need to have it all figured out.\n\n", c: '' },
+
+  { t: "You just need to trust yourself\neven half as much as I trust you.\n\n", c: 'hl-gold' },
+
+  { t: "That\u2019s already more than enough\nto take the next step.\n\n", c: '' },
+
+  { t: "I\u2019ll be right beside you.\n", c: 'hl-soft' },
+  { t: "Every city. Every wrong turn.\nEvery moment worth keeping.\n\n", c: '' },
+
+  { t: "Let\u2019s go \u2014 together. \uD83C\uDF0D\u2728", c: 'hl-gold' },
+];
+
+/* ══ OPEN TRANSITION ══ */
+function openLetter() {
+  const intro = document.getElementById('screen-intro');
+  intro.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+  intro.style.opacity = '0';
+  intro.style.transform = 'translateY(-20px)';
+  setTimeout(() => {
+    intro.style.display = 'none';
+    const ls = document.getElementById('screen-letter');
+    ls.style.display = 'flex';
+    spawnOrbs();
+    startTyping();
+  }, 800);
+}
+
+/* ══ TYPEWRITER ══ */
+function startTyping() {
+  const container = document.getElementById('letter-text');
+  const prog = document.getElementById('prog');
+  const footer = document.getElementById('footer');
+  const divider = document.getElementById('divider');
+
+  container.innerHTML = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  container.appendChild(cursor);
+
+  const total = SEG.reduce((a, s) => a + s.t.length, 0);
+  let typed = 0, si = 0, ci = 0;
+  let dividerShown = false, finished = false;
+
+  function delay(ch) {
+    if (ch === '\n') return 72;
+    if ('.!?\u2026'.includes(ch)) return 270;
+    if (',:;\u2014'.includes(ch)) return 145;
+    if (ch === ' ') return 24;
+    return 26 + Math.random()*20;
+  }
+
+  function tick() {
+    if (si >= SEG.length) {
+      cursor.remove();
+      footer.classList.add('show');
+      divider.classList.add('show');
+      if (!finished) { finished = true; burstHearts(); }
+      return;
+    }
+
+    const seg = SEG[si];
+    if (ci === 0) {
+      const sp = document.createElement('span');
+      if (seg.c) sp.className = seg.c;
+      sp.id = 'sg' + si;
+      container.insertBefore(sp, cursor);
+    }
+
+    document.getElementById('sg'+si).textContent += seg.t[ci];
+    typed++; ci++;
+
+    const pct = Math.round(typed / total * 100);
+    prog.style.width = pct + '%';
+
+    if (pct >= 48 && !dividerShown) {
+      dividerShown = true;
+      divider.classList.add('show');
+    }
+
+    if (ci >= seg.t.length) { si++; ci = 0; }
+
+    cursor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setTimeout(tick, delay(seg.t[ci-1] || ' '));
+  }
+
+  tick();
+}
+</script>
+</body>
+</html>
